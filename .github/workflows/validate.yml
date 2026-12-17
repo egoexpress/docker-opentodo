@@ -1,0 +1,25 @@
+name: validate
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-config:
+    name: Compose config
+    runs-on: ubuntu-latest
+    env:
+      VIRTUAL_HOST: todo.example.com
+      LETSENCRYPT_EMAIL: admin@example.com
+      OPENTODO_SETUP_TOKEN: example-setup-token-0123456789
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Validate docker-compose.yml
+        run: docker compose config --quiet

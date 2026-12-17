@@ -1,0 +1,51 @@
+name: opentodo
+
+services:
+  app:
+    # Exact upstream release tag; Renovate opens a pull request for new versions.
+    image: ghcr.io/opentodoapp/opentodo:1.22.2
+    restart: unless-stopped
+    environment:
+      # nginx-proxy + acme-companion on the shared proxy_frontend network
+      - VIRTUAL_HOST=${VIRTUAL_HOST}
+      - VIRTUAL_PORT=8080
+      - LETSENCRYPT_HOST=${VIRTUAL_HOST}
+      - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
+      # Public origin: Secure cookies, passkeys, push and invitation links depend on it.
+      - OPENTODO_BASE_URL=https://${VIRTUAL_HOST}
+      - OPENTODO_ALLOW_SIGNUP=false
+      # Required only until the owner account exists; harmless afterwards.
+      - OPENTODO_SETUP_TOKEN=${OPENTODO_SETUP_TOKEN}
+      - OPENTODO_LOG_LEVEL=info
+      # Optional override only when a CDN like Cloudflare sits in front of the proxy.
+      - OPENTODO_TRUSTED_PROXIES=${OPENTODO_TRUSTED_PROXIES:-}
+      # First-start presets; the owner can change them in Settings → Server → Backups.
+      - OPENTODO_BACKUP_DESTINATION=${OPENTODO_BACKUP_DESTINATION:-local}
+      - OPENTODO_BACKUP_SCHEDULE=${OPENTODO_BACKUP_SCHEDULE:-daily}
+      - OPENTODO_BACKUP_TIME=${OPENTODO_BACKUP_TIME:-03:00}
+      - OPENTODO_BACKUP_KEEP=${OPENTODO_BACKUP_KEEP:-14}
+      - OPENTODO_BACKUP_COMPRESS=${OPENTODO_BACKUP_COMPRESS:-true}
+    volumes:
+      # SQLite database, attachments, push keys and local backup archives.
+      - data:/data
+    networks:
+      - proxy_frontend
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "/opentodo", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  data:
+
+networks:
+  proxy_frontend:
+    name: proxy_frontend
+    external: true
