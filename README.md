@@ -93,7 +93,7 @@ Check the container and certificate:
 
 ```sh
 curl -fsS https://$VIRTUAL_HOST/api/v1/health
-# {"status":"ok"} or similar health payload
+# {"app_sign_in":true,"app_sso":true,"status":"ok","version":""}
 ```
 
 ### First login
