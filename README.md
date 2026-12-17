@@ -3,7 +3,7 @@
 Docker Compose setup for [OpenTodo](https://open-todo.app), a self-hosted,
 local-first task manager, served behind the existing [nginx-proxy](https://github.com/nginx-proxy/nginx-proxy)
 with automatic Let's Encrypt certificates from
-[acme-companion](https://github.com/nginx-proxy/acme-companion) on Focus.
+[acme-companion](https://github.com/nginx-proxy/acme-companion).
 
 OpenTodo is one container with one SQLite database and no separate database
 service. Browser and native apps keep a local copy of the tasks and sync when a
@@ -47,7 +47,7 @@ heartbeat interval).
 
 - Docker with the Compose plugin
 - A running nginx-proxy + acme-companion stack attached to `proxy_frontend`
-- DNS `A`/`AAAA` records for `VIRTUAL_HOST` pointing at the proxy host (Focus),
+- DNS `A`/`AAAA` records for `VIRTUAL_HOST` pointing at the proxy host,
   ports 80 and 443 reachable for the HTTP-01 challenge
 
 ## Configuration
@@ -71,7 +71,7 @@ compressed) into `/data/backups` on first start; the owner can change this in
 
 ## Deployment
 
-This repository is deployed as a Portainer GitOps stack on Focus:
+This repository is deployed as a Portainer GitOps stack:
 
 - Stack name `opentodo`, repository `https://github.com/egoexpress/docker-opentodo`,
   branch `main`, compose path `docker-compose.yml`
@@ -98,7 +98,7 @@ curl -fsS https://$VIRTUAL_HOST/api/v1/health
 
 ### First login
 
-1. Open `https://todo.stierand.org` and enter the `OPENTODO_SETUP_TOKEN` from
+1. Open `https://$VIRTUAL_HOST` and enter the `OPENTODO_SETUP_TOKEN` from
    the stack environment.
 2. Create the owner account.
 3. Invite family members from **Settings → People → Users and invitations**.
@@ -110,7 +110,7 @@ The setup token has no effect once the owner exists.
 ### Using it from apps
 
 OpenTodo works in the browser and has native apps that sync via this server.
-In the app, enter `https://todo.stierand.org` as the server address and sign in
+In the app, enter `https://$VIRTUAL_HOST` as the server address and sign in
 with the account created above. Because the server is reachable over HTTPS,
 offline mode, passkeys, web push and encryption are available.
 
@@ -123,7 +123,7 @@ Everything lives in the named volume `data`, mounted at `/data`:
 - local backup archives under `/data/backups`
 
 The application takes consistent snapshots on its own schedule. In addition,
-the existing Backrest plan `focus-docker-volumes` backs up the Docker volume.
+the host's existing Docker volume backup plan covers the Docker volume.
 Do not copy the raw SQLite database while the container is writing; prefer the
 built-in snapshots for a restore.
 
@@ -177,8 +177,8 @@ docker compose config --quiet
   healthy.
 - **`Could not find network named 'proxy_frontend'`** — the external network is
   missing; start the proxy stack first.
-- **No certificate issued** — DNS for `VIRTUAL_HOST` must resolve to Focus and
-  port 80 must be reachable for the HTTP-01 challenge.
+- **No certificate issued** — DNS for `VIRTUAL_HOST` must resolve to the proxy
+  host and port 80 must be reachable for the HTTP-01 challenge.
 - **`cross-site request rejected`** — `OPENTODO_BASE_URL` must match the exact
   hostname users open.
 - **Container `(unhealthy)`** — run `docker compose logs app` and check for a
