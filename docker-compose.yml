@@ -3,7 +3,7 @@ name: opentodo
 services:
   app:
     # Exact upstream release tag; Renovate opens a pull request for new versions.
-    image: ghcr.io/opentodoapp/opentodo:1.22.2
+    image: ghcr.io/opentodoapp/opentodo:1.24.0
     restart: unless-stopped
     environment:
       # nginx-proxy + acme-companion on the shared proxy_frontend network
